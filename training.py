@@ -253,7 +253,7 @@ def train_model(
                     frames=np.asarray(evaluation_frames, dtype=np.int64),
                     mean_returns=np.asarray(evaluation_mean_returns, dtype=np.float32),
                     raw_returns=np.asarray(evaluation_returns, dtype=object),
-                    raw_lenghts=np.asarray(evaluation_mean_returns, dtype=np.uint32),
+                    raw_lenghts=np.asarray(evaluation_lengths, dtype=np.uint32),
                     seed=seed,
                     game=env_id,
                 )

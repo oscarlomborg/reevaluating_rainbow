@@ -111,7 +111,10 @@ def make_env(env_id, env_type, seed, noop_max=0):
         import ale_py
         gym.register_envs(ale_py)
 
-        env = gym.make(env_id, frameskip=1)
+        env = gym.make(env_id, 
+                       frameskip=1,
+                       repeat_action_probability=0.1,
+                       )
         env = gym.wrappers.AtariPreprocessing(
             env,
             noop_max=noop_max,

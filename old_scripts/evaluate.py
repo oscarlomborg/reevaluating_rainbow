@@ -200,7 +200,6 @@ def draw_effect_heatmap(kind, setup, games, values, ci_lowers, ci_uppers,
     bar = fig.colorbar(heatmap, ax=ax, fraction=0.033, pad=0.035)
     bar.set_label("Difference in mean final return (Rainbow - comparison)")
     fig.text(0.5, 0.015,
-             "Top: effect estimate; bottom: 90% bootstrap CI for the difference. "
              "Raw return scales differ by game.",
              ha="center", fontsize=9, color="#555555")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
@@ -331,11 +330,15 @@ def bootstrap_subsample_effects(x, y, n, repeats, resamples, rng):
     ys = y[iy]
     empirical_diff = xs.mean(axis=1) - ys.mean(axis=1)
 
+    # Repeats (subsampling)
+    # Resamples (bootstrapping)
+
     means = np.empty(k, dtype=float)
     lower = np.empty(k, dtype=float)
     upper = np.empty(k, dtype=float)
+    batch_size = 16
     pooled_boots = []
-    for start in range(0, k, 16):
+    for start in range(0, k, batch_size):
         end = min(k, start + 16)
         batch = end - start
         bx = rng.integers(n, size=(batch, resamples, n))
@@ -479,16 +482,11 @@ def draw_subsampling_forest_plot(kind, setup, game, summary_rows, out_path, dpi)
     ax.set_ylabel("Independent runs per configuration")
     ax.set_title(
         f"{pretty_game(game)} ({kind}, {setup})\n"
-        "Subsampling summary: pooled bootstrap mean and 90% CI"
+        "Component effects across seed counts: pooled bootstrap mean and 90% CI"
     )
     ax.grid(axis='x', alpha=0.18)
     ax.set_axisbelow(True)
     ax.legend(loc='upper left', bbox_to_anchor=(1.02, 1), fontsize=9, frameon=True)
-    fig.text(0.5, 0.015,
-             "For each run count n: repeatedly sample n seeds without replacement; "
-             "within each subset, bootstrap with replacement. Points show the pooled "
-             "bootstrap mean across subsets; whiskers show the pooled 90% bootstrap CI.",
-             ha='center', fontsize=8.8, color='#555555')
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     save_plot(fig, out_path, dpi)
 

@@ -63,8 +63,8 @@ class NoisyLinear(nn.Module):
             weight = (self.weight_mu + self.weight_sigma * self.weight_epsilon)
 
             bias = (self.bias_mu + self.bias_sigma * self.bias_epsilon)
-        else:
-            weight = self.weight_mu
+        else: # Turn of noise in evaluation (Dopamine) 
+            weight = self.weight_mu 
             bias = self.bias_mu
 
         return F.linear(x, weight, bias)

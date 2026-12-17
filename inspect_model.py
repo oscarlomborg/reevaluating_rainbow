@@ -1,7 +1,7 @@
 
 import torch
 
-path = "model.pt"
+path = "experiments/minatar/base/rainbow/MinAtar_Asterix-v0/seed_0/model/model.pt"
 checkpoint = torch.load(path, map_location="cpu", weights_only=False)
 
 def inspect(obj, prefix="", depth=0, max_depth=5):
@@ -56,5 +56,3 @@ total_params = count_parameters(model)
 
 print("\n=== MODEL PARAMETERS ===")
 print(f"Total parameters: {total_params:,}")
-print(f"Parameters (millions): {total_params / 1e6:.4f} M")
-print(f"Estimated FP32 weight memory: {total_params * 4 / 1024**2:.3f} MiB")
