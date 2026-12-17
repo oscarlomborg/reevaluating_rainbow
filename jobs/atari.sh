@@ -1,8 +1,8 @@
 #!/bin/bash
-#BSUB -J "atari_conv[1-40]"
+#BSUB -J "atari_conv[1-40]%10"
 #BSUB -q hpc
 #BSUB -n 10
-#BSUB -W 60:00
+#BSUB -W 72:00
 #BSUB -R "select[model==XeonGold6226R]"
 #BSUB -R "span[hosts=1]"
 #BSUB -R "rusage[mem=6GB]"

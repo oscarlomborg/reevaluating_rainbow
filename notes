@@ -42,6 +42,9 @@ scp -r gbar1:Documents/reevaluating_rainbow/experiments .
 
 bqueues -l hpc # check queue and priority
 
+bqueues -l hpc | grep -w "$USER" # check my priority
+#USER/GROUP   SHARES   PRIORITY  STARTED  RESERVED  CPU_TIME  RUN_TIME   ADJUST  GPU_RUN_TIME
+
 nodestat -F hpc # check available compute
 
 bjobs # check jobs

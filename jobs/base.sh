@@ -9,13 +9,13 @@
 
 #BSUB -q hpc
 #BSUB -n 10
-#BSUB -W 50:00
+#BSUB -W 60:00
 #BSUB -R "select[model==XeonGold6226R]"
 #BSUB -R "span[hosts=1]"
-#BSUB -R "rusage[mem=4GB]"
+#BSUB -R "rusage[mem=6GB]"
 
-#BSUB -o logs/minatar_base_%J_%I.out
-#BSUB -e logs/minatar_base_%J_%I.err
+#BSUB -o logs/minatar/base_%J_%I.out
+#BSUB -e logs/minatar/base_%J_%I.err
 
 source /dtu/projects/02613_2025/conda/conda_init.sh
 conda activate atarenv
