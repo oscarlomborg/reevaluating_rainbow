@@ -1,0 +1,4 @@
+1 missing evaluations were replaced by the mean return across the other seeds.
+
+     env_type setup experiment         environment seed     frame  mean_return
+2520  minatar  base  no_double  MinAtar_Freeway-v0    2  10000000    54.789474
