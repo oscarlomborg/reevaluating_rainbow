@@ -1,31 +1,17 @@
-"""Compare non-selective and selective reporting using seed-level CSV results.
-"""
-
-import argparse
-from pathlib import Path
+"""Empirical reporting analysis using the shared final checkpoint."""
 
 import numpy as np
-import pandas as pd
 from scipy.stats import ttest_ind
 import matplotlib
-matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
-
-# Settings (can also be changed on the command line).
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--csv', type=Path, required=True)
-parser.add_argument('--reference-seeds', type=int, default=20)
-parser.add_argument('--sample-sizes', nargs='+', type=int, default=[3, 5, 10])
-parser.add_argument('--repetitions', type=int, default=5000)
-parser.add_argument('--alpha', type=float, default=0.05)
-parser.add_argument('--seed', type=int, default=42)
-parser.add_argument('--out', default='tabular_data')
+from config import COMPARISONS, GAME_ORDER
+from utils import final_scores, pretty_game, sorted_games
 
 
 def welch(x, y):
-    """One-sided Welch test: Rainbow > ablation, along the last axis."""
+    """One-sided Welch test: Rainbow > comparison, along the last axis."""
     return  ttest_ind(x, y, equal_var=False, alternative='greater', axis=-1).pvalue
 
 
@@ -35,41 +21,34 @@ def save(fig, filename, out):
     plt.close(fig)
 
 
-def main():
-    args = parser.parse_args()
-    B = args.repetitions
-    alpha = args.alpha
-    sizes = sorted(set(args.sample_sizes))
-    
-    out = Path(args.out)
+def plot_tabular_data(models, frames, kind, out, seed=42, repetitions=5000,
+                      sizes=(3, 5, 10), alpha=0.05, reference_seeds=20):
+    B = repetitions
+    N = reference_seeds
+    rainbow = "rainbow"
+    comparisons = [name for name, _, _ in COMPARISONS]
+    labels = [label for _, label, _ in COMPARISONS]
+    games = sorted_games({game for _, game in models})
+    M, G = len(comparisons), len(games)
+    if [pretty_game(game) for game in games] != GAME_ORDER:
+        raise ValueError("Expected the five MinAtar environments.")
+    if any(n < 2 or 2*n > N for n in sizes):
+        raise ValueError("Best-of-two reporting needs two disjoint groups of n runs.")
 
-    # Load final returns for each environment.
-    df = pd.read_csv(args.csv, dtype={'seed': str})
-    
-    labels = sorted(df.experiment.unique())
-    rainbow = 'rainbow'
-    ablations = [m for m in labels if m != rainbow and m.lower() not in 'dqn']
-
-    df = df[df.experiment.isin([rainbow] + ablations)] # .isin(...) creates a mask
-    
-    games = sorted(df.environment.unique())
-    M, G = len(ablations), len(games)
-    N = df.seed.nunique() # .nunique() number of unique
-    
     scores = {}
-        
     for g in games:
-        game = df[df.environment == g]
-        
-        for m in [rainbow] + ablations:
-            rows = game[(game.experiment == m)].sort_values('seed')
-            scores[m, g] = rows.mean_final_return.to_numpy()
-    
+        frame = frames[kind, g]
+        for m in [rainbow] + comparisons:
+            runs = models.get((m, g), {})
+            if len(runs) != N or frame is None:
+                raise ValueError(f"{g}/{m}: expected {N} runs at a shared checkpoint.")
+            scores[m, g] = final_scores(runs, frame)
+
     out.mkdir(parents=True, exist_ok=True)
 
     # Reference table: one-sided Welch using all seeds.
     reference_p = np.zeros((M, G))
-    for i, m in enumerate(ablations):
+    for i, m in enumerate(comparisons):
         for j, g in enumerate(games):
             reference_p[i, j] = welch(scores[rainbow, g], scores[m, g])
     reference = reference_p < alpha
@@ -81,7 +60,8 @@ def main():
         for j in range(G):
             ax.text(j, i, f'{reference_p[i, j]:.3g}', ha='center', va='center')
     ax.set_xticks(range(G), [g.split('/')[-1].split('-v')[0] for g in games], rotation=25, ha='right')
-    ax.set_yticks(range(M), [f'{m} ({a}/{G})' for m, a in zip(ablations, reference_count)])
+    ax.set_yticks(range(M), [f'{m} ({a}/{G})' for m, a in zip(labels, reference_count)])
+    ax.axhline(M - 1.5, color="black", linewidth=1)
     ax.set_title(f'Reference: {N} seeds | one-sided Welch (alpha = {alpha:g})')
     save(fig, 'reference_pvalues.png', out)
 
@@ -92,8 +72,8 @@ def main():
     expectations = np.full((len(sizes), 2, G+1), np.nan)
 
     for s, n in enumerate(sizes):
-        rng = np.random.default_rng(np.random.SeedSequence([args.seed, n]))
-        # Dimensions: repetition, component, environment.
+        rng = np.random.default_rng(np.random.SeedSequence([seed, n]))
+        # Dimensions: repetition, comparison, environment.
         first = np.zeros((B, M, G))
         second = np.zeros((B, M, G))
 
@@ -103,14 +83,14 @@ def main():
             r1 = scores[rainbow, g][indices[:, :n]]
             r2 = scores[rainbow, g][indices[:, n:2*n]]
 
-            for i, m in enumerate(ablations):
+            for i, m in enumerate(comparisons):
                 indices_a = np.array([rng.permutation(N)[:n] for _ in range(B)])
                 a = scores[m, g][indices_a]
 
                 first[:, i, j] = welch(r1, a) < alpha
                 second[:, i, j] = welch(r2, a) < alpha
 
-        # Select the entire better row for each component. Ties keep attempt 1
+        # Select the entire better row for each comparison. Ties keep attempt 1
         choose_second = second.sum(axis=2) > first.sum(axis=2)
         selected = first.copy()
         selected[choose_second] = second[choose_second]
@@ -164,7 +144,7 @@ def main():
             ax.set_yticks(x, [f'{k} (N={counts[p,k].sum():,})' for k in x])
             ax.set_xlabel('Reference count (A*)')
             ax.set_ylabel('Reported count (A)')
-        fig.suptitle(f'$\hat{{P}}(A^* \mid A)$ | {n} seeds')
+        fig.suptitle(rf'$\hat{{P}}(A^* \mid A)$ | {n} seeds')
         save(fig, f'conditional_matrices_n{n}.png', out)
         print(f'Completed {B:,} simulations with {n} seeds.')
 
@@ -186,7 +166,3 @@ def main():
     axes[0, 0].legend(fontsize=8)
     fig.suptitle('Calibration of reported success counts')
     save(fig, 'conditional_expectation_curves.png', out)
-
-
-if __name__ == '__main__':
-    main()

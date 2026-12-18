@@ -12,7 +12,7 @@ from utils import (final_scores, group_by_setup, keyed_rng, pretty_game,
 
 def draw_effect_heatmap(kind, setup, games, values, ci_lowers, ci_uppers,
                         output_path, dpi):
-    """Plot percentage changes in mean return, with 90% bootstrap CIs."""
+    """Plot percentage changes in mean return, with 95% bootstrap CIs."""
     if not np.any(np.isfinite(values)):
         print(f"[skip heatmap] {(kind, setup)}: no complete comparisons")
         return
@@ -37,7 +37,7 @@ def draw_effect_heatmap(kind, setup, games, values, ci_lowers, ci_uppers,
     ax.set_xlabel("MinAtar environment")
     ax.set_ylabel("Compared with Rainbow")
     ax.set_title(f"Comparison relative to Rainbow | {setup} ({kind})\n"
-                 "Relative difference in mean final return (%) with 90% bootstrap CI")
+                 "Relative difference in mean final return (%) with 95% bootstrap CI")
     for row in range(values.shape[0]):
         for col in range(values.shape[1]):
             v = values[row, col]
@@ -139,7 +139,7 @@ def draw_normalized_comparison_bars(kind, setup, rows, out_path, dpi):
 
 
 def plot_effect_heatmaps(data, final_frames, output, resamples, seed, dpi):
-    """Show relative mean-return changes with their 90% bootstrap intervals."""
+    """Show relative mean-return changes with their 95% bootstrap intervals."""
     for (kind, setup), models in group_by_setup(data).items():
         games = sorted_games({game for exp, game in models})
         shape = (len(COMPARISONS), len(games))

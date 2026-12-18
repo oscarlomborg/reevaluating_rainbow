@@ -14,7 +14,7 @@ args = parser.parse_args()
    # Recursively find and sort all evaluation.npz files in "--root"
 files = sorted(args.root.rglob("evaluation.npz"))
 if not files:
-    raise SystemExit("No evaluation.npz files found")
+    raise ValueError("No evaluation files found")
 
 # Extract evaluation data
 rows = []

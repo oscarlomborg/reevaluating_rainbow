@@ -1,16 +1,4 @@
-"""Compare Rainbow against Rainbow using Welch and bootstrap CI tests.
-
-Both tests use the same pairs of non-overlapping Rainbow seed groups.
-The output is one PNG with no extra CSV files.
-
-Example:
-    python rainbow_vs_rainbow.py --csv experiments/minatar/base20/mean_returns.csv
-"""
-
-import argparse
-import csv
-from collections import defaultdict
-from pathlib import Path
+"""Rainbow vs Rainbow false-positive rates for Welch and bootstrap tests."""
 
 import matplotlib
 matplotlib.use("Agg")
@@ -22,40 +10,6 @@ from scipy.stats import ttest_ind
 
 
 ALPHA = 0.05
-
-def load_rainbow_scores(csv_path, env_type=None, setups=None):
-    """Use Rainbow scores at the last evaluation frame shared by all runs."""
-    frames = defaultdict(lambda: defaultdict(set))
-    rainbow = defaultdict(lambda: defaultdict(dict))
-
-    with csv_path.open(newline="", encoding="utf-8-sig") as file:
-        for row in csv.DictReader(file):
-            kind = row["env_type"].strip()
-            setup = row["setup"].strip()
-            if env_type and kind != env_type:
-                continue
-            if setups and setup not in setups:
-                continue
-
-            game = row["environment"].strip()
-            experiment = row["experiment"].strip()
-            seed = int(row["seed"])
-            frame = int(row["frame"])
-
-            frames[(kind, game)][(setup, experiment, seed)].add(frame)
-            if experiment == "rainbow":
-                rainbow[(kind, setup, game)][seed][frame] = float(row["mean_return"])
-
-    results = {}
-    for (kind, setup, game), seeds in sorted(rainbow.items()):
-        shared_frames = set.intersection(*frames[(kind, game)].values())
-        if shared_frames:
-            last_frame = max(shared_frames)
-            results[(kind, setup, game)] = np.array(
-                [run[last_frame] for _, run in sorted(seeds.items())], dtype=float
-            )
-    return results
-
 
 def bootstrap_false_positives(group_a, group_b, resamples, rng):
     """Use a 90% percentile CI to test the one-sided hypothesis A > B.
@@ -148,7 +102,6 @@ def make_plot(results, output, repeats, resamples, seed, dpi):
 
         largest_k = max(largest_k, ks[-1])
         highest_rate = max(highest_rate, max(welch_rates), max(bootstrap_rates))
-        print(f"{game_name}: Welch {welch_rates[-1]:.1f}%, bootstrap {bootstrap_rates[-1]:.1f}% at k={ks[-1]}")
 
     if largest_k == 0:
         plt.close(fig)
@@ -181,27 +134,3 @@ def make_plot(results, output, repeats, resamples, seed, dpi):
     fig.savefig(output, dpi=dpi, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"Saved: {output}")
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--csv", type=Path, required=True, help="Input mean_returns.csv")
-    parser.add_argument("--output", type=Path,
-                        default=Path("rainbow_vs_rainbow_false_positive_rate.png"))
-    parser.add_argument("--repeats", type=int, default=5000,
-                        help="Number of random Rainbow splits per k")
-    parser.add_argument("--bootstrap-resamples", type=int, default=2000,
-                        help="Inner bootstrap samples for each split")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--dpi", type=int, default=200)
-    parser.add_argument("--env-type", help="Optional filter, e.g. minatar")
-    parser.add_argument("--setup", action="append", help="Optional setup filter")
-    args = parser.parse_args()
-
-    scores = load_rainbow_scores(args.csv, args.env_type, args.setup)
-    make_plot(scores, args.output, args.repeats, args.bootstrap_resamples,
-              args.seed, args.dpi)
-
-
-if __name__ == "__main__":
-    main()

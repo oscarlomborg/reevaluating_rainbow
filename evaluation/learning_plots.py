@@ -52,7 +52,7 @@ def add_learning_curves(ax, models, color_map, bootstrap_resamples, bootstrap_se
 
 def add_final_violinplots(ax, models, color_map, frame,
                           bootstrap_resamples, bootstrap_seed):
-    """Final scores across seeds; violin KDE + raw seeds + mean 90% bootstrap CI."""
+    """Final scores across seeds; violin KDE + raw seeds + mean 95% bootstrap CI."""
     keys = sorted(models)
     names = [key[2] for key in keys]
     duplicated_names = {n for n in names if names.count(n) > 1}
@@ -109,7 +109,7 @@ def add_final_violinplots(ax, models, color_map, frame,
     ax.legend(
         handles=[
             Line2D([0], [0], color="#ba2525", marker="D", markersize=5,
-                   linewidth=1.7, label="Mean (90% bootstrap CI)"),
+                   linewidth=1.7, label="Mean (95% bootstrap CI)"),
             Line2D([0], [0], color="#222222", linewidth=2, label="Median"),
             Line2D([0], [0], color="#666666", marker="o", markersize=5,
                    linestyle="None", label="Individual seeds"),
@@ -138,7 +138,7 @@ def plot_learning_and_final(data, output, bootstrap_resamples, bootstrap_seed, d
 
         fig, ax = plt.subplots(figsize=(10, 5.5))
         add_learning_curves(ax, models, colors, bootstrap_resamples, bootstrap_seed)
-        ax.set_title(f"{title}: mean return across seeds (90% bootstrap CI)")
+        ax.set_title(f"{title}: mean return across seeds (95% bootstrap CI)")
         ax.legend(fontsize=8, ncol=2)
         save_plot(fig, output / "learning_curves" / filename, dpi)
 
@@ -169,7 +169,7 @@ def plot_learning_and_final(data, output, bootstrap_resamples, bootstrap_seed, d
                 "mean": float(values.mean()),
                 "std": float(values.std(ddof=1)) if len(values) > 1 else "",
                 "median": float(np.median(values)),
-                "mean_ci90_lower": lower, "mean_ci90_upper": upper,
+                "mean_ci95_lower": lower, "mean_ci95_upper": upper,
             })
 
     # One additional figure shows the learning curves next to each other.
