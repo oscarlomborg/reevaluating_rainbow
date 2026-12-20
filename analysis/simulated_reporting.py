@@ -36,14 +36,13 @@ def plot_simulated_reporting(out, d):
     out = out / f"d{d}"
     true_counts = np.arange(len(GAME_ORDER) + 1)
     label = "True success count (T)"
-    subtitle = fr"Normal populations | d = {d:g} | $\alpha$ = {ALPHA:g}"
     expectations = []
 
     for n in SAMPLE_SIZES:
         # Reuse the same underlying draws across d to isolate the effect of the shift
         rng = np.random.default_rng([RANDOM_SEED, 5, n])
         reports = simulated_counts(n, d, true_counts, rng)
-        means = plot_reporting(reports, true_counts, n, out, label, subtitle)
+        means = plot_reporting(reports, true_counts, n, out, label)
         expectations.append(means)
 
-    plot_expectations(expectations, out, label, subtitle)
+    plot_expectations(expectations, out, label)

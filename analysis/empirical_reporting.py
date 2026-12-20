@@ -74,13 +74,12 @@ def plot_empirical_reporting(group, out):
 
     reference = plot_reference(p_values, games, ALPHA, REFERENCE_SEEDS, out)
     label = "Reference success count (A*)"
-    subtitle = f"Empirical reference | {REFERENCE_SEEDS} seeds | α = {ALPHA:g}"
     expectations = []
 
     for n in SAMPLE_SIZES:
         rng = np.random.default_rng([RANDOM_SEED, 6, n])
         reports = reported_counts(group, games, n, REPORTING_REPEATS, ALPHA, rng)
-        means = plot_reporting(reports, reference, n, out, label, subtitle)
+        means = plot_reporting(reports, reference, n, out, label)
         expectations.append(means)
 
-    plot_expectations(expectations, out, label, subtitle)
+    plot_expectations(expectations, out, label)

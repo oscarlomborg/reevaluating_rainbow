@@ -38,7 +38,7 @@ def conditional_results(reports, reference, game_count):
 
     return totals, probabilities, expectations
 
-def plot_histograms(probs, totals, n, out, count_label, subtitle):
+def plot_histograms(probs, totals, n, out, count_label):
     """Compare the two reporting procedures for each possible count."""
     x = np.arange(probs.shape[1])
     rows = (len(x) + 2) // 3
@@ -60,11 +60,10 @@ def plot_histograms(probs, totals, n, out, count_label, subtitle):
     axes[0, 0].legend()
     fig.supxlabel(count_label)
     fig.supylabel("Conditional frequency")
-    fig.suptitle(f"{n} seeds per group (N: non-selective / selective)\n{subtitle}")
     fig.tight_layout()
     save_plot(fig, out / f"histograms_n{n}.png")
 
-def plot_matrices(probs, totals, n, out, count_label, subtitle):
+def plot_matrices(probs, totals, n, out, count_label):
     """Each observed row gives a distribution over reference or true counts."""
     x = np.arange(probs.shape[1])
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
@@ -89,11 +88,10 @@ def plot_matrices(probs, totals, n, out, count_label, subtitle):
         ax.set_xlabel(count_label)
         ax.set_ylabel("Reported count (A)")
 
-    fig.suptitle(f"Conditional probabilities | {n} seeds per group\n{subtitle}")
     fig.tight_layout()
     save_plot(fig, out / f"conditional_matrices_n{n}.png")
 
-def plot_expectations(expectations, out, count_label, subtitle):
+def plot_expectations(expectations, out, count_label):
     """Show the conditional mean for each reported count."""
     sizes = SAMPLE_SIZES
     fig, axes = plt.subplots(1, len(sizes), figsize=(5 * len(sizes), 5), squeeze=False)
@@ -111,13 +109,12 @@ def plot_expectations(expectations, out, count_label, subtitle):
 
     axes[0, 0].set_ylabel("Expected " + count_label[0].lower() + count_label[1:])
     axes[0, 0].legend()
-    fig.suptitle(f"Calibration of reported success counts\n{subtitle}")
     fig.tight_layout()
     save_plot(fig, out / "conditional_expectation_curves.png")
 
-def plot_reporting(reports, reference, n, out, count_label, subtitle):
+def plot_reporting(reports, reference, n, out, count_label):
     """Pool the rows, draw both conditional plots and return their means."""
     totals, probs, means = conditional_results(reports, reference, len(GAME_ORDER))
-    plot_histograms(probs, totals, n, out, count_label, subtitle)
-    plot_matrices(probs, totals, n, out, count_label, subtitle)
+    plot_histograms(probs, totals, n, out, count_label)
+    plot_matrices(probs, totals, n, out, count_label)
     return means
