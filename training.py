@@ -172,7 +172,7 @@ def train_model(
             # Number of environment steps since learning started.
             training_t = total_t - learning_start_t
 
-            # NoisyNet exploration uses epsilon = 0.
+            # NoisyNet exploration uses epsilon = 0.01
             epsilon = cfg.EPSILON_END if cfg.NOISY else epsilons[min(training_t, cfg.EPSILON_DECAY_STEPS - 1)]
 
             if total_t % cfg.TARGET_UPDATE_EVERY == 0:
