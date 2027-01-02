@@ -31,6 +31,12 @@ The supplied script requests ten cores on one host, a wall time of 60 hours and 
 
 ## Submitting the two batches
 
+The argument `--seeds` specifies the total number of independent
+training runs per array task, while `--seed-start` specifies the
+first seed. The argument `--seed-procs` determines how many of
+these runs are executed in parallel and should generally match
+the number of CPU cores requested per task.
+
 **The supplied script runs seeds 10–19.** To reproduce the complete study, submit one batch for each row below. Use the same environment and configuration order for both batches.
 
 | Batch | `--seed-start` | `--seeds` | `--seed-procs` | Seeds |
