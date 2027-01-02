@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Processed data](../processed_data/README.md)
 
-The analysis investigates how the individual components of Rainbow affect performance, how reliably performance differences can be detected with fewer runs, and what can be inferred from the number of environments in which a significant improvement is reported.
+The analysis investigates how the individual components of Rainbow affect performance, how reliably performance differences can be detected with fewer runs, and what can be concluded from the number of environments in which a significant improvement is reported.
 
 ## Reproducing the figures
 
@@ -17,7 +17,7 @@ Specify `--csv` when using the supplied data. The default path in [config.py](co
 
 ## Performance across environments
 
-Each training run contributes ten evaluations to the learning curves and one observation to the comparison of final returns. To preserve the dependence between evaluations from the same run, the bootstrap procedure resamples entire runs. The 95% percentile intervals are based on 10,000 resamples.
+Each training run contributes ten evaluations to the learning curves and one observation to the comparison of final returns. To keep the dependence between evaluations from the same run, the bootstrap procedure resamples entire runs. The 95% percentile intervals are based on 10,000 resamples.
 
 The following files are written relative to `results/base/`.
 

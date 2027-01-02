@@ -14,7 +14,7 @@ The repository contains the PyTorch implementation and the [processed evaluation
 
 The same Conda environment, `atarenv`, is used for training and analysis. Run the commands from the root of the repository. Create the environment once using the file for your operating system.
 
-**Linux and DTU HPC**
+**Linux and HPC**
 
 ```bash
 conda env create -f conda_envs/atarenv-linux.yml
@@ -37,7 +37,7 @@ The figures and summary statistics are saved in `results/base/`. The learning cu
 
 ## Running an experiment
 
-The following example trains Rainbow on Asterix with seed 0. It uses the full budget of 10 million agent steps. Before starting a run, see the [note on saving evaluations](configs/README.md#saving-evaluations).
+The following example trains Rainbow on Asterix with seed 0 for 10 million agent steps.
 
 ```bash
 conda activate atarenv
@@ -52,7 +52,7 @@ The output is saved in `experiments/minatar/base/rainbow/MinAtar_Asterix-v0/seed
 | --- | --- |
 | [Analysis](analysis/README.md) | Reproducing the figures and interpreting the statistical comparisons |
 | [Experimental configurations](configs/README.md) | Rainbow components, hyperparameters and local training |
-| [HPC jobs](jobs/README.md) | Running the 800 experiments on the DTU cluster |
+| [HPC jobs](jobs/README.md) | Running the 800 experiments on the LSF cluster |
 | [Processed data](processed_data/README.md) | Evaluation records, missing observations and processing new runs |
 
 The training loop is implemented in [training.py](training.py). It uses [environments.py](environments.py) for interaction with the environments and policy evaluation, [replay.py](replay.py) for experience replay and multi-step returns, and [agent.py](agent.py) for action selection and learning. The network architectures are defined in [networks.py](networks.py).

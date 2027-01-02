@@ -25,7 +25,7 @@ For example, task 13 trains Rainbow without Double DQN on Freeway. Changing the 
 
 ## Preparing the job
 
-Create the Linux [training environment](../README.md#installation) once. Check the [evaluation saving note](../configs/README.md#saving-evaluations) before submitting a batch. In [base.sh](base.sh), adjust the path to `conda_init.sh` to match your account and check the queue and processor requirements. The script activates `atarenv`.
+Create the Linux [training environment](../README.md#installation) before submitting the experiments. In [base.sh](base.sh), adjust the path to `conda_init.sh` to match your account and check the queue and processor requirements. The script activates `atarenv`.
 
 The supplied script requests ten cores on one host, a wall time of 60 hours and `rusage[mem=6GB]`. The suffix `%10` limits the array to ten concurrent tasks. Each task runs up to ten seed workers, each using one numerical thread. The limit applies separately to each submitted array.
 

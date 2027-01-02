@@ -4,7 +4,7 @@
 
 Each experiment is defined by the environment type, network setup and algorithmic configuration. [config_utils.py](../config_utils.py) first loads the environment settings, then applies the setup and finally the ablation. If a parameter occurs more than once, the last value takes precedence.
 
-The experiments in the report use [minatar_base.py](minatar_base.py) with the `base` setup in [setups.py](setups.py). The network consists of a single convolutional layer with 16 filters of size 3 × 3, stride 1 and zero padding of one cell. The output heads receive the flattened convolutional features directly. [atari_base.py](atari_base.py) contains separate settings for the Arcade Learning Environment.
+The experiments in the report use [minatar_base.py](minatar_base.py) with the `base` setup in [setups.py](setups.py). The network consists of a single convolutional layer with 16 filters of size 3 × 3, stride 1 and zero padding. The output heads receive the flattened convolutional features directly. [atari_base.py](atari_base.py) contains separate settings for the Arcade Learning Environment (which was not used in this project).
 
 ## Rainbow and its ablations
 
@@ -37,16 +37,6 @@ The names in [ablations.py](ablations.py) are used both as command-line argument
 | Evaluation length | At least 125,000 agent steps, completing the final episode |
 
 During training, rewards are clipped to [−1, 1]. With noisy layers enabled, the probability of choosing a random action is 0.01. Without noisy layers, this probability decreases from 1 to 0.01 over 250,000 steps after replay initialization. During evaluation, parameter noise is disabled, ε is 0.001 and returns are calculated from the original rewards.
-
-## Saving evaluations
-
-In the supplied version of [training.py](../training.py), the field `raw_lenghts` is saved as a rectangular array of unsigned integers. The number of completed episodes can differ between evaluations, causing the save operation to fail. Before a long training run, change the corresponding argument to the following expression, retaining the existing field name for compatibility.
-
-```python
-raw_lenghts=np.asarray(evaluation_lengths, dtype=object),
-```
-
-This change only concerns saving new evaluations. The supplied CSV can be analysed directly.
 
 ## Running a configuration locally
 
