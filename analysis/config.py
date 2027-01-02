@@ -1,7 +1,7 @@
 """Settings for one MinAtar setup. Run the analysis from run_analysis.py."""
 
 # Input and output paths can also be supplied with --csv and --output.
-CSV_PATH = "experiments/minatar/base/mean_returns.csv"
+CSV_PATH = "processed_data/minatar/base/mean_returns.csv"
 OUTPUT_DIR = "results/base"
 
 RANDOM_SEED = 16

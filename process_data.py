@@ -11,7 +11,7 @@ parser.add_argument("--num_steps", type=int, default=10_000_000)
 parser.add_argument("--eval_every", type=int, default=1_000_000)
 args = parser.parse_args()
 
-   # Recursively find and sort all evaluation.npz files in "--root"
+# Recursively find and sort all evaluation.npz files in "--root"
 files = sorted(args.root.rglob("evaluation.npz"))
 if not files:
     raise ValueError("No evaluation files found")

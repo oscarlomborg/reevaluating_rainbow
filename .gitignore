@@ -9,7 +9,6 @@ __pycache__/
 experiments/*
 logs/*
 results/*
-videos/*
 
 # Generated plots
 *.png
