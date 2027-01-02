@@ -38,6 +38,30 @@ The names in [ablations.py](ablations.py) are used both as command-line argument
 
 During training, rewards are clipped to [−1, 1]. With noisy layers enabled, the probability of choosing a random action is 0.01. Without noisy layers, this probability decreases from 1 to 0.01 over 250,000 steps after replay initialization. During evaluation, parameter noise is disabled, ε is 0.001 and returns are calculated from the original rewards.
 
+## TensorBoard logging
+
+TensorBoard logging is disabled by default to reduce disk usage during
+large-scale experiments. It can be enabled in
+[minatar_base.py](minatar_base.py) by setting
+
+```python
+USE_SUMMARY_WRITER = True
+```
+
+When enabled, training and evaluation statistics are recorded separately
+for each training run. These include episode returns, episode lengths,
+exploration rates, evaluation returns and memory usage.
+
+To visualize the recorded statistics, run the following command from
+the repository root.
+
+```bash
+tensorboard --logdir experiments/
+```
+
+The TensorBoard dashboard can then be accessed at
+[http://localhost:6006](http://localhost:6006).
+
 ## Running a configuration locally
 
 From the repository root, the following commands train the one-step variant on all five MinAtar environments with seeds 0–19.
