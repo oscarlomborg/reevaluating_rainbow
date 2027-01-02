@@ -52,6 +52,7 @@ class NoisyLinear(nn.Module):
         return x.sign() * x.abs().sqrt()
 
     def reset_noise(self):
+        # Factorised Gaussian noise
         eps_in = self._scale_noise(self.in_features)
         eps_out = self._scale_noise(self.out_features)
 
@@ -206,6 +207,7 @@ class DuelDQN(ConvFeatureExtractor):
         value = self.value_out(value)
         advantage = self.adv_out(advantage)
 
+        # Centre the advantages across actions.
         return value + (advantage - advantage.mean(dim=1, keepdim=True))
 
 class DistributionalDQN(ConvFeatureExtractor):

@@ -138,10 +138,10 @@ class Estimator:
 
         self.global_step += 1
 
-        # TensorBoard
-        # if self.summary_writer and self.global_step % 1000 == 0:
-        #     s = self.global_step
-        #     self.summary_writer.add_scalar("train/loss", loss.item(), s)
+        # TensorBoard logging if enabled
+        if self.summary_writer and self.global_step % 1000 == 0:
+            s = self.global_step
+            self.summary_writer.add_scalar("train/loss", loss.item(), s)
 
         return loss.item(), losses.detach().cpu().numpy()
 

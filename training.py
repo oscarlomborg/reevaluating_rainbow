@@ -26,7 +26,6 @@ from replay import (
     ReplayBuffer,
     Transition,
     add_n_step,
-    replay_priorities,
 )
 
 
@@ -159,7 +158,7 @@ def train_model(
     # Main loop.
     # --------------------------------------------------
     i_episode = 0
-    beta = cfg.PER_BETA_START  # Safe initial value for logging.
+    beta = cfg.PER_BETA  # Keep the importance-sampling exponent fixed throughout training.
 
     while total_t < cfg.NUM_FRAMES:
         # Start a new episode without reseeding the environment.
@@ -199,11 +198,7 @@ def train_model(
             if total_t % cfg.REPLAY_PERIOD == 0:
 
                 # Sample uniformly or with PER.
-                # beta = min(
-                #     1.0,
-                #     cfg.PER_BETA_START
-                #     + total_t * (1.0 - cfg.PER_BETA_START) / max(1, cfg.PER_BETA_FRAMES),
-                # ) #TODO activate decaying beta
+                # For distributional RL this is the cross-entropy loss, while scalar DQN uses the TD loss.
                 samples, indices, weights = replay.sample(cfg.BATCH_SIZE, beta)
                 states_b, actions_b, rewards_b, next_states_b, dones_b = map(np.array, zip(*samples))
 
@@ -266,29 +261,6 @@ def train_model(
                     writer.add_scalar("eval/num_episodes", len(eval_rewards), total_t)
                     writer.flush()
 
-                # Save model after each evaluation
-                # eval_checkpoint_path = os.path.join(
-                #     checkpoint_dir,
-                #     f"model_step_{total_t/1_000_000:g}M.pt"
-                # )
-
-                # torch.save(
-                #     {
-                #         "q_estimator": q_estimator.model.state_dict(),
-                #         "target_estimator": target_estimator.model.state_dict(),
-                #         "optimizer": q_estimator.optimizer.state_dict(),
-                #         "global_step": q_estimator.global_step,
-                #         "total_t": total_t,
-                #         "episode": i_episode,
-                #     },
-                #     eval_checkpoint_path,
-                # )
-
-                # print(
-                #     f"[CHECKPOINT] Saved model at step {total_t:,}",
-                #     flush=True,
-                # )
-
                 next_eval_t = ((total_t // cfg.EVAL_EVERY) + 1) * cfg.EVAL_EVERY
 
             if done or total_t >= cfg.NUM_FRAMES:
@@ -308,8 +280,6 @@ def train_model(
             mem = current_process.memory_info()
             writer.add_scalar("system/memory_rss_mb", mem.rss / 1024**2, total_t)
             writer.add_scalar("system/memory_vms_mb", mem.vms / 1024**2, total_t)
-            # if cfg.PRIORITIZED_REPLAY:
-            #     writer.add_scalar("replay/beta", beta, total_t)
             writer.flush()
 
     # Save model

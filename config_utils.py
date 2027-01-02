@@ -1,5 +1,3 @@
-# config_utils.py
-
 from types import SimpleNamespace
 
 from configs import minatar_base, atari_base
@@ -20,7 +18,7 @@ REQUIRED_CONFIG = (
     "NETWORK_TYPE", "NOISY", "NUM_ATOMS", "ENVIRONMENTS",
     "NUM_FRAMES", "REPLAY_PERIOD",
     "REPLAY_MEMORY_SIZE", "REPLAY_MEMORY_INIT_SIZE",
-    "PER_ALPHA", "PER_BETA_START", "PER_BETA_FRAMES", "PER_EPS",
+    "PER_ALPHA", "PER_BETA", "PER_EPS",
     "DISCOUNT_FACTOR", "BATCH_SIZE", "TARGET_UPDATE_EVERY",
     "EPSILON_START", "EPSILON_END", "EPSILON_DECAY_STEPS",
     "EVAL_EVERY", "EVAL_LEN", "NOOP_MAX",

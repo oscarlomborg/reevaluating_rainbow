@@ -41,7 +41,6 @@ def env_reset(env, seed=None, noop_max=0):
 
     return obs
 
-
 def env_step(env, action):
     """Gymnasium step -> obs, reward, done, info."""
     obs, reward, terminated, truncated, info = env.step(action)
@@ -68,7 +67,6 @@ class StateProcessor:
             raise ValueError(f"Unknown env_type: {env_type}")
 
         self.env_type = env_type
-
 
     def process(self, state):
         state = np.asarray(state)
@@ -147,6 +145,8 @@ def evaluate_policy(env, q_estimator, state_processor,
     rewards, lengths = [], []
     eval_step = 0
 
+    # Complete the final episode even if the evaluation budget
+    # is exceeded to avoid including returns from partially completed episodes.
     while eval_step < eval_len or episode_length > 0:
 
         # Random action: skip neural-network inference

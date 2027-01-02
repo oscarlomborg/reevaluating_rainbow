@@ -1,4 +1,3 @@
-
 from collections import namedtuple
 import numpy as np
 
@@ -40,6 +39,8 @@ class ReplayBuffer:
             probs /= probs.sum()
             indices = np.random.choice(n, batch_size, p=probs)
             weights = (n * probs[indices]) ** (-beta)
+            # Normalize by the largest weight in the sampled minibatch
+            # to keep the importance-sampling weights at most one.
             weights /= weights.max()
         else:
             indices = np.random.choice(n, batch_size, replace=False)

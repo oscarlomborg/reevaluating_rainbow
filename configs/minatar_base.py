@@ -37,8 +37,7 @@ REPLAY_MEMORY_SIZE = 100_000
 REPLAY_MEMORY_INIT_SIZE = 1_000
 
 PER_ALPHA = 0.5
-PER_BETA_START = 0.5 # TODO activate decaying beta
-PER_BETA_FRAMES = NUM_FRAMES
+PER_BETA = 0.5 # Fixed throughout training
 PER_EPS = 1e-6
 
 DISCOUNT_FACTOR = 0.99
@@ -61,4 +60,5 @@ ADAM_EPS = 3.125e-4
 
 CLIP_REWARDS = True
 
+# Enable TensorBoard logging of training and evaluation statistics.
 USE_SUMMARY_WRITER = False
