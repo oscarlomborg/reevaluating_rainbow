@@ -13,7 +13,7 @@ conda activate atarenv
 python analysis/run_analysis.py --csv processed_data/minatar/base/mean_returns.csv --output results/base
 ```
 
-Specify `--csv` when using the supplied data. The default path in [config.py](config.py) points to the local experiment directory. The script [run_analysis.py](run_analysis.py) runs all analyses and creates the output directories.
+Specify `--csv` when using the supplied data. By default [run_analysis.py](run_analysis.py) reads the processed evaluation data included in the repository and saves the generated figures and summary statistics in results/base/. Alternative input and output paths can be specified using `--csv` and `--output`.
 
 ## Performance across environments
 

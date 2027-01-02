@@ -1,5 +1,3 @@
-# configs/minatar_rainbow.py
-
 ENV_TYPE = "minatar"
 
 NOOP_MAX = 0

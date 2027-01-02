@@ -6,7 +6,7 @@ import pandas as pd
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--root", type=Path, default=Path("experiments/minatar/base"))
-parser.add_argument("--output-dir", type=Path, default=Path("processed_data/minatar/base"))
+parser.add_argument("--output-dir", type=Path)
 parser.add_argument("--num_steps", type=int, default=10_000_000)
 parser.add_argument("--eval_every", type=int, default=1_000_000)
 args = parser.parse_args()
